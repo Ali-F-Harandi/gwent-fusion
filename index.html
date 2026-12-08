@@ -1,0 +1,434 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0c0b0a">
+<meta name="description" content="Gwent Fusion — combine cards to craft new ones and complete the collection.">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Gwent Fusion">
+<title>Gwent Fusion</title>
+
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23e0763a'/%3E%3Cpath d='M13 6h6M14 6v6.2L8.4 21a2.4 2.4 0 0 0 2.1 3.6h11a2.4 2.4 0 0 0 2.1-3.6L18 12.2V6M10.5 18h11' fill='none' stroke='%231c0f05' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+
+<link rel="stylesheet" href="css/fonts.css">
+<link rel="stylesheet" href="css/tokens.css">
+<link rel="stylesheet" href="css/base.css">
+<link rel="stylesheet" href="css/layout.css">
+<link rel="stylesheet" href="css/components.css">
+<link rel="stylesheet" href="css/views.css">
+</head>
+<body>
+
+<!-- ======================= icon sprite ======================= -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <defs>
+    <symbol id="i-flask" viewBox="0 0 24 24"><path d="M9 3h6"/><path d="M10 3v6.4L4.9 18.1A2 2 0 0 0 6.6 21h10.8a2 2 0 0 0 1.7-2.9L14 9.4V3"/><path d="M7.4 15h9.2"/></symbol>
+    <symbol id="i-cards" viewBox="0 0 24 24"><rect x="3" y="6" width="12" height="15" rx="2"/><path d="M7 3h10a2 2 0 0 1 2 2v11.5"/><path d="M6.5 10.5h5"/></symbol>
+    <symbol id="i-book" viewBox="0 0 24 24"><path d="M4 5a2 2 0 0 1 2-2h13v15H6a2 2 0 0 0-2 2z"/><path d="M4 20a2 2 0 0 1 2-2h13"/><path d="M9 7.5h6"/></symbol>
+    <symbol id="i-chart" viewBox="0 0 24 24"><path d="M4 20V11"/><path d="M10 20V5"/><path d="M16 20v-6"/><path d="M21 20H3"/></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.6-3.6"/></symbol>
+    <symbol id="i-close" viewBox="0 0 24 24"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14"/><path d="M5 12h14"/></symbol>
+    <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></symbol>
+    <symbol id="i-dice" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="3.5"/><circle cx="9" cy="9" r="1.1" fill="currentColor" stroke="none"/><circle cx="15" cy="9" r="1.1" fill="currentColor" stroke="none"/><circle cx="9" cy="15" r="1.1" fill="currentColor" stroke="none"/><circle cx="15" cy="15" r="1.1" fill="currentColor" stroke="none"/></symbol>
+    <symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></symbol>
+    <symbol id="i-sparkles" viewBox="0 0 24 24"><path d="m12 3 1.7 4.6L18.3 9l-4.6 1.4L12 15l-1.7-4.6L5.7 9l4.6-1.4z"/><path d="m18.5 14.5.9 2.1 2.1.9-2.1.9-.9 2.1-.9-2.1-2.1-.9 2.1-.9z"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5"/></symbol>
+    <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M4.5 12a7.5 7.5 0 0 1 13.4-4.6"/><path d="M20 4v4.5h-4.5"/><path d="M19.5 12a7.5 7.5 0 0 1-13.4 4.6"/><path d="M4 20v-4.5h4.5"/></symbol>
+    <symbol id="i-chevron-left" viewBox="0 0 24 24"><path d="m14 6-6 6 6 6"/></symbol>
+    <symbol id="i-chevron-right" viewBox="0 0 24 24"><path d="m10 6 6 6-6 6"/></symbol>
+    <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5"/><circle cx="12" cy="7.8" r="1" fill="currentColor" stroke="none"/></symbol>
+    <symbol id="i-ban" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m15 9-6 6"/><path d="m9 9 6 6"/></symbol>
+    <symbol id="i-flame" viewBox="0 0 24 24"><path d="M12 3c2.2 3.4 5 5.4 5 9.4a5 5 0 0 1-10 0c0-1.7.8-3 1.8-4.1.3 1.6 1 2.4 2 2.7C10.4 8.6 11 5.6 12 3z"/></symbol>
+    <symbol id="i-question" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.6 9.6a2.5 2.5 0 1 1 3.5 2.3c-.7.4-1 .9-1 1.7"/><circle cx="12" cy="17" r="1" fill="currentColor" stroke="none"/></symbol>
+    <symbol id="i-layers" viewBox="0 0 24 24"><path d="m12 3 9 5-9 5-9-5z"/><path d="m3 13 9 5 9-5"/></symbol>
+    <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 4v11"/><path d="m7.5 10.5 4.5 4.5 4.5-4.5"/><path d="M5 19h14"/></symbol>
+  </defs>
+</svg>
+
+<div class="app">
+
+  <!-- ======================= sidebar (desktop / tablet) ======================= -->
+  <aside class="sidebar">
+    <div class="brand">
+      <span class="brand__mark"><svg class="icon" aria-hidden="true"><use href="#i-flask"/></svg></span>
+      <span class="brand__text">
+        <span class="brand__name">GWENT FUSION</span>
+        <span class="brand__sub">Card alchemy workshop</span>
+      </span>
+    </div>
+
+    <nav class="nav" aria-label="Main">
+      <button class="nav__item" type="button" data-view="workshop" aria-current="page">
+        <svg class="icon" aria-hidden="true"><use href="#i-flask"/></svg>
+        <span class="nav__label">Workshop</span>
+        <span class="nav__badge num" data-bind="craftable" hidden></span>
+      </button>
+      <button class="nav__item" type="button" data-view="collection">
+        <svg class="icon" aria-hidden="true"><use href="#i-cards"/></svg>
+        <span class="nav__label">Collection</span>
+      </button>
+      <button class="nav__item" type="button" data-view="book">
+        <svg class="icon" aria-hidden="true"><use href="#i-book"/></svg>
+        <span class="nav__label">Recipe book</span>
+      </button>
+      <button class="nav__item" type="button" data-view="stats">
+        <svg class="icon" aria-hidden="true"><use href="#i-chart"/></svg>
+        <span class="nav__label">Statistics</span>
+      </button>
+    </nav>
+
+    <div class="sidebar__footer">
+      <div class="progress-card">
+        <div class="progress-card__row">
+          <span class="eyebrow">Collection</span>
+          <span class="progress-card__count num"><b data-bind="owned">0</b> / <span data-bind="total">0</span></span>
+        </div>
+        <div class="meter" role="progressbar" aria-label="Collection progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="progressMeter">
+          <span class="meter__fill" data-bind="progress"></span>
+        </div>
+        <div class="progress-card__pct num" data-bind="pct">0% complete</div>
+      </div>
+      <button class="btn btn--secondary btn--sm sidebar__install" type="button" data-install hidden>
+        <svg class="icon" aria-hidden="true"><use href="#i-download"/></svg>
+        <span>Install app</span>
+      </button>
+    </div>
+  </aside>
+
+  <!-- ======================= top bar (mobile) ======================= -->
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand__mark"><svg class="icon" aria-hidden="true"><use href="#i-flask"/></svg></span>
+      <span class="brand__text"><span class="brand__name">GWENT FUSION</span></span>
+    </div>
+    <span class="pill num">
+      <svg class="icon" aria-hidden="true"><use href="#i-layers"/></svg>
+      <span><b data-bind="owned">0</b> / <span data-bind="total">0</span></span>
+    </span>
+    <button class="btn btn--ghost btn--sm topbar__install" type="button" data-install hidden aria-label="Install app">
+      <svg class="icon" aria-hidden="true"><use href="#i-download"/></svg>
+      <span>Install</span>
+    </button>
+  </header>
+
+  <!-- ======================= main ======================= -->
+  <main class="main">
+    <div class="page">
+
+      <!-- ============ WORKSHOP ============ -->
+      <section class="view" id="view-workshop" aria-labelledby="title-workshop">
+        <header class="page-head">
+          <div>
+            <h1 class="page-head__title" id="title-workshop">Workshop</h1>
+            <p class="page-head__sub">Place two cards in the chamber and fuse them. Every pair has one specific outcome — or no reaction at all.</p>
+          </div>
+          <div class="page-head__actions">
+            <button class="btn btn--secondary" id="autoFill" type="button">
+              <svg class="icon" aria-hidden="true"><use href="#i-dice"/></svg>
+              <span>Load a craftable pair</span>
+            </button>
+          </div>
+        </header>
+
+        <div class="chamber panel" id="chamber">
+          <div class="chamber__stage">
+            <div class="slot" id="slotA">
+              <button class="slot__main" type="button" aria-label="Slot 1, empty"></button>
+              <button class="slot__remove" type="button" aria-label="Remove card from slot 1" hidden>
+                <svg class="icon icon--sm" aria-hidden="true"><use href="#i-close"/></svg>
+              </button>
+            </div>
+            <span class="chamber__op" aria-hidden="true">+</span>
+            <div class="slot" id="slotB">
+              <button class="slot__main" type="button" aria-label="Slot 2, empty"></button>
+              <button class="slot__remove" type="button" aria-label="Remove card from slot 2" hidden>
+                <svg class="icon icon--sm" aria-hidden="true"><use href="#i-close"/></svg>
+              </button>
+            </div>
+            <span class="chamber__op" aria-hidden="true">→</span>
+            <div class="outcome" id="outcome" aria-live="polite"></div>
+          </div>
+          <div class="chamber__controls">
+            <div class="status" id="hint" role="status" aria-live="polite"></div>
+            <button class="btn btn--primary btn--lg" id="fuseBtn" type="button" disabled>
+              <svg class="icon" aria-hidden="true"><use href="#i-flame"/></svg>
+              <span>Fuse</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="picker">
+          <div class="picker__head">
+            <div>
+              <h2 class="picker__title">Your cards</h2>
+              <p class="picker__sub">Select a card to place it in a slot. Select it again to combine it with itself. Select a filled slot to inspect it.</p>
+            </div>
+            <div class="picker__tools">
+              <div class="field">
+                <svg class="icon field__icon" aria-hidden="true"><use href="#i-search"/></svg>
+                <input class="input" id="pickerSearch" type="search" placeholder="Search your cards" aria-label="Search your cards" autocomplete="off">
+                <button class="field__clear" type="button" data-clear="pickerSearch" aria-label="Clear search" hidden>
+                  <svg class="icon icon--sm" aria-hidden="true"><use href="#i-close"/></svg>
+                </button>
+              </div>
+              <select class="select" id="pickerSort" aria-label="Sort your cards">
+                <option value="rarity">Rarity: low to high</option>
+                <option value="rarity-desc">Rarity: high to low</option>
+                <option value="name">Name: A to Z</option>
+                <option value="recent">Recently crafted</option>
+              </select>
+            </div>
+          </div>
+          <div class="picker__grid" id="pickerGrid"></div>
+        </div>
+      </section>
+
+      <!-- ============ COLLECTION ============ -->
+      <section class="view" id="view-collection" aria-labelledby="title-collection" hidden>
+        <header class="page-head">
+          <div>
+            <h1 class="page-head__title" id="title-collection">Collection</h1>
+            <p class="page-head__sub">Every card in the game. Undiscovered cards stay hidden until you craft them.</p>
+          </div>
+        </header>
+
+        <div class="toolbar">
+          <div class="toolbar__row">
+            <div class="field toolbar__search">
+              <svg class="icon field__icon" aria-hidden="true"><use href="#i-search"/></svg>
+              <input class="input" id="searchBox" type="search" placeholder="Search by English or Persian name" aria-label="Search cards" autocomplete="off">
+              <button class="field__clear" type="button" data-clear="searchBox" aria-label="Clear search" hidden>
+                <svg class="icon icon--sm" aria-hidden="true"><use href="#i-close"/></svg>
+              </button>
+            </div>
+            <select class="select toolbar__sort" id="collectionSort" aria-label="Sort cards">
+              <option value="rarity">Rarity: low to high</option>
+              <option value="rarity-desc">Rarity: high to low</option>
+              <option value="name">Name: A to Z</option>
+              <option value="power">Power: high to low</option>
+            </select>
+          </div>
+          <div class="filter-group">
+            <span class="filter-group__label" id="lbl-faction">Faction</span>
+            <div class="filter-group__chips hide-scroll" id="factionFilters" role="group" aria-labelledby="lbl-faction"></div>
+          </div>
+          <div class="filter-group">
+            <span class="filter-group__label" id="lbl-rarity">Rarity</span>
+            <div class="filter-group__chips hide-scroll" id="rarityFilters" role="group" aria-labelledby="lbl-rarity"></div>
+          </div>
+          <div class="filter-group">
+            <span class="filter-group__label" id="lbl-own">Status</span>
+            <div class="filter-group__chips hide-scroll" id="ownFilters" role="group" aria-labelledby="lbl-own"></div>
+          </div>
+        </div>
+
+        <div class="results-bar">
+          <span id="collectionCount" class="num"></span>
+          <button class="btn btn--ghost btn--sm" id="clearFilters" type="button" hidden>Reset filters</button>
+        </div>
+
+        <div class="grid-cards" id="collectionGrid"></div>
+      </section>
+
+      <!-- ============ RECIPE BOOK ============ -->
+      <section class="view" id="view-book" aria-labelledby="title-book" hidden>
+        <header class="page-head">
+          <div>
+            <h1 class="page-head__title" id="title-book">Recipe book</h1>
+            <p class="page-head__sub">Every fusion in the game. Undiscovered results stay hidden; rows marked craftable can be loaded straight into the chamber.</p>
+          </div>
+        </header>
+
+        <div class="book__controls">
+          <div class="segmented hide-scroll" id="bookFilters" role="group" aria-label="Filter recipes">
+            <button class="segmented__btn" type="button" data-bf="all" aria-pressed="true">All</button>
+            <button class="segmented__btn" type="button" data-bf="can" aria-pressed="false">Craftable now</button>
+            <button class="segmented__btn" type="button" data-bf="made" aria-pressed="false">Crafted</button>
+            <button class="segmented__btn" type="button" data-bf="locked" aria-pressed="false">Locked</button>
+          </div>
+          <div class="field">
+            <svg class="icon field__icon" aria-hidden="true"><use href="#i-search"/></svg>
+            <input class="input" id="bookSearch" type="search" placeholder="Search results and ingredients" aria-label="Search recipes" autocomplete="off">
+            <button class="field__clear" type="button" data-clear="bookSearch" aria-label="Clear search" hidden>
+              <svg class="icon icon--sm" aria-hidden="true"><use href="#i-close"/></svg>
+            </button>
+          </div>
+        </div>
+
+        <div class="results-bar"><span id="bookCount" class="num"></span></div>
+        <div id="bookList"></div>
+        <nav class="pager" id="bookPager" aria-label="Recipe pages"></nav>
+      </section>
+
+      <!-- ============ STATS ============ -->
+      <section class="view" id="view-stats" aria-labelledby="title-stats" hidden>
+        <header class="page-head">
+          <div>
+            <h1 class="page-head__title" id="title-stats">Statistics</h1>
+            <p class="page-head__sub">Your progress across the whole collection.</p>
+          </div>
+        </header>
+
+        <div class="kpi-grid" id="statsGrid"></div>
+
+        <div class="stats-panels">
+          <div class="panel">
+            <div class="panel__head"><h2 class="panel__title">Progress by faction</h2></div>
+            <div class="progress-list" id="factionBars"></div>
+          </div>
+          <div class="panel">
+            <div class="panel__head"><h2 class="panel__title">Progress by rarity</h2></div>
+            <div class="progress-list" id="rarityBars"></div>
+          </div>
+        </div>
+
+        <div class="panel media-panel" id="mediaPanel">
+          <div class="panel__head">
+            <h2 class="panel__title">Media cache</h2>
+            <span class="panel__sub" id="mediaMode"></span>
+          </div>
+          <div class="media-rows" id="mediaRows"></div>
+          <p class="panel__sub media-panel__note" id="mediaNote"></p>
+        </div>
+
+        <div class="danger-zone">
+          <div>
+            <div class="danger-zone__title">Reset progress</div>
+            <p class="danger-zone__text">Erases your collection and failed attempts, and returns you to the <span id="starterCount" class="num">6</span> starter cards. This cannot be undone.</p>
+          </div>
+          <button class="btn btn--danger" id="resetBtn" type="button">
+            <svg class="icon" aria-hidden="true"><use href="#i-refresh"/></svg>
+            <span>Reset progress</span>
+          </button>
+        </div>
+      </section>
+
+    </div>
+  </main>
+
+  <!-- ======================= tab bar (mobile) ======================= -->
+  <nav class="tabbar" aria-label="Main">
+    <button class="tabbar__item" type="button" data-view="workshop" aria-current="page">
+      <svg class="icon" aria-hidden="true"><use href="#i-flask"/></svg>
+      <span>Workshop</span>
+      <span class="tabbar__badge num" data-bind="craftable" hidden></span>
+    </button>
+    <button class="tabbar__item" type="button" data-view="collection">
+      <svg class="icon" aria-hidden="true"><use href="#i-cards"/></svg>
+      <span>Cards</span>
+    </button>
+    <button class="tabbar__item" type="button" data-view="book">
+      <svg class="icon" aria-hidden="true"><use href="#i-book"/></svg>
+      <span>Recipes</span>
+    </button>
+    <button class="tabbar__item" type="button" data-view="stats">
+      <svg class="icon" aria-hidden="true"><use href="#i-chart"/></svg>
+      <span>Stats</span>
+    </button>
+  </nav>
+
+  <!-- ======================= mobile fuse dock ======================= -->
+  <div class="dock" id="dock" hidden>
+    <div class="dock__slots">
+      <span class="dock__thumb" id="dockA"></span>
+      <span class="dock__plus" aria-hidden="true">+</span>
+      <span class="dock__thumb" id="dockB"></span>
+    </div>
+    <button class="btn btn--primary" id="dockFuse" type="button" disabled>
+      <svg class="icon" aria-hidden="true"><use href="#i-flame"/></svg>
+      <span>Fuse</span>
+    </button>
+  </div>
+</div>
+
+<!-- ======================= card detail dialog ======================= -->
+<div class="dialog" id="cardModal" role="dialog" aria-modal="true" aria-labelledby="mName" hidden>
+  <div class="dialog__panel">
+    <button class="dialog__close" id="modalClose" type="button" aria-label="Close card details">
+      <svg class="icon" aria-hidden="true"><use href="#i-close"/></svg>
+    </button>
+    <div class="detail">
+      <div class="detail__media" id="mMedia">
+        <video id="modalVideo" playsinline controls loop preload="metadata"></video>
+        <img id="modalImg" alt="" hidden>
+        <div class="detail__media-note" id="noVideoNote" hidden>No animated version — showing still art</div>
+      </div>
+      <div class="detail__info">
+        <h2 class="detail__title" id="mName"></h2>
+        <div class="detail__tags" id="mTags"></div>
+        <div class="detail__stats" id="mStat"></div>
+        <div class="flavor" id="mFlavor"></div>
+        <div class="lore" id="mLore" hidden>
+          <h3 class="lore__title">Lore</h3>
+          <p class="lore__text" id="mLoreEn"></p>
+          <p class="lore__text fa" id="mLoreFa" lang="fa" dir="rtl"></p>
+        </div>
+        <div class="detail__recipe" id="mNote"></div>
+        <div class="detail__actions">
+          <button class="btn btn--secondary" id="mUseA" type="button">Place in slot 1</button>
+          <button class="btn btn--secondary" id="mUseB" type="button">Place in slot 2</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ======================= confirm dialog ======================= -->
+<div class="dialog" id="confirmDialog" role="alertdialog" aria-modal="true" aria-labelledby="confirmTitle" aria-describedby="confirmText" hidden>
+  <div class="dialog__panel dialog__panel--sm">
+    <h2 class="dialog__title" id="confirmTitle">Reset progress?</h2>
+    <p class="dialog__text" id="confirmText">This erases your collection and failed attempts, and returns you to the <span id="confirmStarterCount" class="num">6</span> starter cards. This cannot be undone.</p>
+    <div class="dialog__actions">
+      <button class="btn btn--ghost" id="confirmCancel" type="button">Cancel</button>
+      <button class="btn btn--danger" id="confirmOk" type="button">Reset everything</button>
+    </div>
+  </div>
+</div>
+
+<!-- ======================= unlock celebration ======================= -->
+<div class="celebrate" id="celebrate" role="dialog" aria-modal="true" aria-labelledby="celebName" data-dismissible="false" hidden>
+  <div class="celebrate__label">New card crafted</div>
+  <div class="celebrate__card" id="celebCard">
+    <video id="celebVideo" playsinline controls muted loop></video>
+    <img id="celebImg" alt="" hidden>
+  </div>
+  <div class="celebrate__name">
+    <span id="celebName"></span>
+    <span class="fa" id="celebNameFa"></span>
+  </div>
+  <div class="celebrate__tags" id="celebTags"></div>
+  <div class="celebrate__actions">
+    <button class="btn btn--secondary" id="celebView" type="button">View card</button>
+    <button class="btn btn--primary" id="celebClose" type="button">Continue</button>
+  </div>
+</div>
+
+<div class="flash" id="flash"></div>
+<div class="toast-region" id="toasts" role="status" aria-live="polite"></div>
+
+<noscript>
+  <p style="padding:24px;text-align:center">Gwent Fusion needs JavaScript enabled to run.</p>
+</noscript>
+
+<script src="js/data/cards-data.js"></script>
+<script src="js/data/media-manifest.js"></script>
+<script src="js/data/recipes-data.js"></script>
+<script src="js/data/lore-data.js"></script>
+<script src="js/core.js"></script>
+<script src="js/store.js"></script>
+<script src="js/ui.js"></script>
+<script src="js/modal.js"></script>
+<script src="js/workshop.js"></script>
+<script src="js/collection.js"></script>
+<script src="js/book.js"></script>
+<script src="js/stats.js"></script>
+<script src="js/app.js"></script>
+<script src="js/pwa.js"></script>
+</body>
+</html>

@@ -1,0 +1,370 @@
+/* ==========================================================================
+   Layout — app shell, navigation, page scaffolding
+   Desktop (>=1024): fixed sidebar + fluid main
+   Tablet  (768-1023): icon rail
+   Mobile  (<768): top bar + bottom tab bar
+   ========================================================================== */
+
+.app {
+  display: grid;
+  grid-template-columns: var(--sidebar-w) minmax(0, 1fr);
+  min-height: 100vh;
+  min-height: 100dvh;
+}
+
+/* ---------- sidebar ---------- */
+.sidebar {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+  padding: var(--space-6) var(--space-4);
+  background: var(--bg-sunken);
+  border-right: 1px solid var(--border);
+  z-index: var(--z-nav);
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: 0 var(--space-2);
+  min-width: 0;
+}
+.brand__mark {
+  width: 40px;
+  height: 40px;
+  flex: none;
+  border-radius: var(--radius-md);
+  display: grid;
+  place-items: center;
+  color: var(--accent-ink);
+  background: linear-gradient(145deg, #f0975a, var(--accent) 55%, #b6541f);
+  box-shadow: var(--shadow-accent), var(--shadow-inset);
+}
+.brand__mark .icon { width: 22px; height: 22px; stroke-width: 2; }
+.brand__text { min-width: 0; }
+.brand__name {
+  display: block;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: var(--text-md);
+  letter-spacing: .06em;
+  line-height: 1.1;
+  color: var(--text);
+  white-space: nowrap;
+}
+.brand__sub {
+  display: block;
+  margin-top: 3px;
+  font-size: var(--text-xs);
+  color: var(--text-3);
+  white-space: nowrap;
+}
+
+/* ---------- primary nav ---------- */
+.nav { display: flex; flex-direction: column; gap: 4px; flex: 1; min-height: 0; }
+
+.nav__item {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  width: 100%;
+  min-height: 46px;
+  padding: 0 var(--space-3);
+  border-radius: var(--radius-md);
+  color: var(--text-2);
+  font-size: var(--text-base);
+  font-weight: 500;
+  text-align: left;
+  transition: background var(--dur-fast) var(--ease-out), color var(--dur-fast) var(--ease-out);
+}
+.nav__item:hover { background: var(--bg-surface-2); color: var(--text); }
+.nav__item[aria-current="page"] {
+  background: var(--accent-soft);
+  color: var(--text);
+  box-shadow: inset 0 0 0 1px var(--border-accent);
+}
+.nav__item[aria-current="page"] .icon { color: var(--accent); }
+.nav__label { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+.nav__badge {
+  flex: none;
+  min-width: 22px;
+  height: 22px;
+  padding: 0 7px;
+  border-radius: var(--radius-full);
+  display: grid;
+  place-items: center;
+  font-size: var(--text-xs);
+  font-weight: 600;
+  color: var(--accent-ink);
+  background: var(--accent);
+}
+.nav__badge[hidden] { display: none; }
+
+/* ---------- sidebar footer: collection progress ---------- */
+.sidebar__footer { margin-top: auto; }
+
+.progress-card {
+  padding: var(--space-4);
+  border-radius: var(--radius-lg);
+  background: var(--bg-surface);
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow-inset);
+}
+.progress-card__row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+.progress-card__count { font-size: var(--text-sm); color: var(--text-2); }
+.progress-card__count b { color: var(--text); font-size: var(--text-md); font-weight: 600; }
+.progress-card__pct { margin-top: var(--space-2); font-size: var(--text-xs); color: var(--text-3); }
+
+.meter {
+  height: 8px;
+  margin-top: var(--space-3);
+  border-radius: var(--radius-full);
+  background: var(--bg-surface-3);
+  overflow: hidden;
+}
+.meter__fill {
+  display: block;
+  height: 100%;
+  width: 0%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, #b6541f, var(--accent) 60%, var(--r-legendary));
+  transition: width var(--dur-slow) var(--ease-out);
+}
+
+/* ---------- main ---------- */
+.main { min-width: 0; }
+
+.page {
+  width: 100%;
+  max-width: var(--page-max);
+  margin: 0 auto;
+  padding: var(--space-7) clamp(16px, 2.6vw, 36px) var(--space-10);
+}
+
+.view[hidden] { display: none; }
+
+.page-head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--space-4);
+  flex-wrap: wrap;
+  margin-bottom: var(--space-6);
+}
+.page-head__title {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: var(--text-2xl);
+  line-height: 1.15;
+  letter-spacing: .03em;
+}
+.page-head__sub {
+  margin-top: var(--space-2);
+  max-width: 62ch;
+  color: var(--text-2);
+  font-size: var(--text-sm);
+}
+.page-head__actions { display: flex; align-items: center; gap: var(--space-2); flex-wrap: wrap; }
+
+/* ---------- mobile top bar / tab bar (hidden on desktop) ---------- */
+.topbar, .tabbar { display: none; }
+
+/* ==========================================================================
+   Tablet — icon rail
+   ========================================================================== */
+@media (max-width: 1023px) {
+  .app { grid-template-columns: var(--rail-w) minmax(0, 1fr); }
+
+  .sidebar { padding: var(--space-5) var(--space-2); align-items: center; gap: var(--space-5); }
+  .brand { padding: 0; }
+  .brand__text { display: none; }
+
+  .nav { width: 100%; }
+  .nav__item {
+    flex-direction: column;
+    justify-content: center;
+    gap: 4px;
+    min-height: 58px;
+    padding: var(--space-2) 4px;
+    text-align: center;
+  }
+  .nav__label { font-size: 11px; line-height: 1.2; }
+  .nav__badge {
+    position: absolute;
+    top: 2px;
+    right: 4px;
+    min-width: 18px;
+    height: 18px;
+    padding: 0 5px;
+    font-size: 10px;
+  }
+
+  .progress-card { padding: var(--space-2); text-align: center; }
+  .progress-card__row { flex-direction: column; align-items: center; gap: 2px; }
+  .progress-card .eyebrow { display: none; }
+  .progress-card__pct { display: none; }
+}
+
+/* ==========================================================================
+   Mobile — top bar + bottom tab bar
+   ========================================================================== */
+@media (max-width: 767px) {
+  .app { grid-template-columns: minmax(0, 1fr); }
+  .sidebar { display: none; }
+
+  .topbar {
+    position: sticky;
+    top: 0;
+    z-index: var(--z-nav);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-3);
+    height: calc(var(--topbar-h) + var(--safe-top));
+    padding: var(--safe-top) var(--space-4) 0;
+    background: rgba(12, 11, 10, .86);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--border);
+  }
+  .topbar .brand__mark { width: 32px; height: 32px; border-radius: var(--radius-sm); }
+  .topbar .brand__mark .icon { width: 18px; height: 18px; }
+  .topbar .brand__text { display: block; }
+  .topbar .brand__name { font-size: var(--text-sm); }
+  .topbar .brand__sub { display: none; }
+
+  .pill {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    height: 34px;
+    padding: 0 var(--space-3);
+    border-radius: var(--radius-full);
+    background: var(--bg-surface-2);
+    border: 1px solid var(--border);
+    font-size: var(--text-xs);
+    color: var(--text-2);
+    white-space: nowrap;
+  }
+  .pill b { color: var(--text); font-weight: 600; }
+  .pill .icon { width: 15px; height: 15px; color: var(--accent); }
+
+  .page {
+    padding: var(--space-5) var(--space-4)
+             calc(var(--tabbar-h) + var(--safe-bottom) + var(--space-8));
+  }
+  .page-head { margin-bottom: var(--space-5); }
+  .page-head__title { font-size: var(--text-xl); }
+
+  .tabbar {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: var(--z-nav);
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    height: calc(var(--tabbar-h) + var(--safe-bottom));
+    padding: 6px var(--space-2) calc(6px + var(--safe-bottom));
+    background: rgba(16, 15, 13, .94);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    border-top: 1px solid var(--border);
+  }
+  .tabbar__item {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    border-radius: var(--radius-md);
+    color: var(--text-3);
+    font-size: 11px;
+    font-weight: 500;
+    transition: color var(--dur-fast) var(--ease-out);
+  }
+  .tabbar__item[aria-current="page"] { color: var(--accent); }
+  .tabbar__item[aria-current="page"]::before {
+    content: "";
+    position: absolute;
+    top: -6px;
+    left: 50%;
+    width: 28px;
+    height: 2px;
+    transform: translateX(-50%);
+    border-radius: var(--radius-full);
+    background: var(--accent);
+  }
+  .tabbar__item .icon { width: 22px; height: 22px; }
+  .tabbar__badge {
+    position: absolute;
+    top: 0;
+    left: 50%;
+    margin-left: 10px;
+    min-width: 16px;
+    height: 16px;
+    padding: 0 4px;
+    border-radius: var(--radius-full);
+    display: grid;
+    place-items: center;
+    font-size: 10px;
+    font-weight: 700;
+    color: var(--accent-ink);
+    background: var(--accent);
+  }
+  .tabbar__badge[hidden] { display: none; }
+}
+
+/* ==========================================================================
+   Mobile fuse dock — sticky action bar shown while the chamber is off-screen
+   ========================================================================== */
+.dock {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: calc(var(--tabbar-h) + var(--safe-bottom));
+  z-index: var(--z-dock);
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-4);
+  background: rgba(24, 22, 20, .96);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border-top: 1px solid var(--border);
+  box-shadow: 0 -10px 30px rgba(0, 0, 0, .45);
+  transform: translateY(120%);
+  transition: transform var(--dur-base) var(--ease-out);
+}
+.dock.is-visible { transform: translateY(0); }
+.dock[hidden] { display: none; }
+
+.dock__slots { display: flex; align-items: center; gap: var(--space-2); flex: none; }
+.dock__thumb {
+  width: 38px;
+  height: 54px;
+  border-radius: var(--radius-xs);
+  object-fit: cover;
+  background: var(--bg-surface-3);
+  border: 1px solid var(--border-strong);
+}
+.dock__thumb.is-empty { border-style: dashed; }
+.dock__plus { color: var(--text-3); font-weight: 600; }
+.dock .btn { flex: 1; }
+
+@media (min-width: 768px) {
+  .dock { display: none !important; }
+}
