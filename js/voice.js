@@ -130,7 +130,22 @@
       box.className = 'slot__speech';
       slot.appendChild(box);
     }
-    box.textContent = line.t;
+    var fa = (window.GF_VOICES_FA && window.GF_VOICES_FA[id] && window.GF_VOICES_FA[id] &&
+               window.GF_VOICES_FA[id][VOICES[id].indexOf(line)] && window.GF_VOICES_FA[id][VOICES[id].indexOf(line)].fa) || '';
+    box.innerHTML = '';
+    var en = document.createElement('span');
+    en.dir = 'ltr';
+    en.textContent = line.t;
+    box.appendChild(en);
+    if (fa) {
+      var faEl = document.createElement('span');
+      faEl.className = 'fa';
+      faEl.dir = 'rtl';
+      faEl.lang = 'fa';
+      faEl.style.cssText = 'display:block;font-family:var(--font-fa);color:var(--text-2);margin-top:2px';
+      faEl.textContent = fa;
+      box.appendChild(faEl);
+    }
     box.hidden = false;
     clearTimeout(box._t);
     box._t = setTimeout(function () { box.hidden = true; }, 4200);

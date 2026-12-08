@@ -7,7 +7,7 @@
    pre-downloaded. Premium animations are left to the network because they are
    streamed with range requests.
    ========================================================================== */
-const VERSION = 'gwent-fusion-v2';
+const VERSION = 'gwent-fusion-v3';
 
 const SHELL = [
   './',
@@ -34,6 +34,7 @@ const SHELL = [
   './js/data/recipes-data.js',
   './js/data/lore-data.js',
   './js/data/voices-data.js',
+  './js/data/voices-fa-data.js',
   './js/voice.js',
   './assets/fonts/cinzel-latin.woff2',
   './assets/fonts/cinzel-latin-ext.woff2',

@@ -8,7 +8,7 @@
   var C = GF.core;
   var S = GF.store;
   var U = GF.ui;
-  var $ = C.$;
+  var $ = C.$, $$ = C.$$;
 
   var modal, video, img, note;
   var currentId = null;
@@ -72,13 +72,34 @@
           ? '<span class="fa">' + C.esc(flavorFa) + '</span>'
           : '<span style="color:var(--text-3)">No flavor text.</span>');
 
-    /* voice lines: one speaker button that plays a random line (texts arrive with the next commit) */
+    /* voice lines: full list with texts, each playable; Persian line under the English */
     var vlist = GF.voice ? GF.voice.lines(id) : [];
     var voiceBox = $('#mVoice');
+    var vlistEl = $('#mVoiceList');
     if (vlist.length) {
       voiceBox.hidden = false;
-      $('#mVoicePlay').textContent = 'Play a voice line (' + vlist.length + ')';
-      $('#mVoicePlay').disabled = false;
+      $('#mVoicePlay').textContent = 'Play a random line (' + vlist.length + ')';
+      vlistEl.textContent = '';
+      vlist.forEach(function (line, i) {
+        var fa = (window.GF_VOICES_FA && window.GF_VOICES_FA[id] && window.GF_VOICES_FA[id][i] && window.GF_VOICES_FA[id][i].fa) || '';
+        var row = document.createElement('button');
+        row.type = 'button';
+        row.className = 'voiceline';
+        row.dataset.i = i;
+        row.innerHTML =
+          '<span class="voiceline__play" aria-hidden="true">' + C.icon('i-play') + '</span>' +
+          '<span class="voiceline__texts">' +
+            '<span class="voiceline__en" dir="ltr">' + C.esc(line.t) + '</span>' +
+            (fa ? '<span class="voiceline__fa fa" dir="rtl" lang="fa">' + C.esc(fa) + '</span>' : '') +
+          '</span>';
+        row.addEventListener('click', function () {
+          // highlight the row while it plays
+          $$('.voiceline', vlistEl).forEach(function (r2) { r2.classList.remove('voiceline--active'); });
+          row.classList.add('voiceline--active');
+          GF.voice.playUrl(line.u, id, function () { row.classList.remove('voiceline--active'); });
+        });
+        vlistEl.appendChild(row);
+      });
     } else {
       voiceBox.hidden = true;
     }
