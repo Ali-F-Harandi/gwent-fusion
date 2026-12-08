@@ -161,6 +161,7 @@
     }
 
     fusing = true;
+    if (GF.voice) GF.voice.chatterOff();
     renderSlots();
     shake();
 
@@ -381,6 +382,7 @@
     stopCelebVideo();
     U.closeDialog($('#celebrate'));
     clearSparks();
+    if (GF.voice) GF.voice.chatterOn();   // the workshop is right behind the reveal
   }
 
   /* ---------- init ---------- */
@@ -438,7 +440,7 @@
   GF.views.workshop = {
     init: init,
     render: function () { renderSlots(); renderPicker(); },
-    onShow: syncDock,
-    onHide: syncDock
+    onShow: function () { syncDock(); if (GF.voice) GF.voice.chatterOn(); },
+    onHide: function () { syncDock(); if (GF.voice) GF.voice.chatterOff(); }
   };
 })();

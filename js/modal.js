@@ -72,6 +72,17 @@
           ? '<span class="fa">' + C.esc(flavorFa) + '</span>'
           : '<span style="color:var(--text-3)">No flavor text.</span>');
 
+    /* voice lines: one speaker button that plays a random line (texts arrive with the next commit) */
+    var vlist = GF.voice ? GF.voice.lines(id) : [];
+    var voiceBox = $('#mVoice');
+    if (vlist.length) {
+      voiceBox.hidden = false;
+      $('#mVoicePlay').textContent = 'Play a voice line (' + vlist.length + ')';
+      $('#mVoicePlay').disabled = false;
+    } else {
+      voiceBox.hidden = true;
+    }
+
     var recipe = C.RESULT_OF[id];
     $('#mNote').innerHTML = recipe
       ? C.icon('i-flask', 'icon--sm') +
@@ -104,6 +115,7 @@
     } else {
       showStill();
     }
+    if (GF.voice) GF.voice.chatterOff();
 
     $('#mUseA').textContent = S.getSlot('A') === id ? 'Remove from slot 1' : 'Place in slot 1';
     $('#mUseB').textContent = S.getSlot('B') === id ? 'Remove from slot 2' : 'Place in slot 2';
@@ -113,6 +125,7 @@
 
   function close() {
     stopVideo();
+    if (GF.voice) { GF.voice.stopAll(); GF.voice.chatterOn(); }
     U.closeDialog(modal);
   }
 
@@ -133,6 +146,14 @@
     $('#modalClose').addEventListener('click', close);
     $('#mUseA').addEventListener('click', function () { useSlot('A'); });
     $('#mUseB').addEventListener('click', function () { useSlot('B'); });
+
+    $('#mVoicePlay').addEventListener('click', function () {
+      if (!currentId || !GF.voice) return;
+      var list = GF.voice.lines(currentId);
+      if (!list.length) return;
+      var line = list[Math.floor(Math.random() * list.length)];
+      GF.voice.playUrl(line.u, currentId, null);
+    });
   }
 
   GF.cardModal = { init: init, open: open, close: close };

@@ -509,3 +509,39 @@
 
 .spin { animation: spin 1s linear infinite; }
 @keyframes spin { to { transform: rotate(360deg); } }
+
+/* ===================== voice lines ===================== */
+/* speech bubble shown over a chamber slot while the card talks */
+.slot__speech {
+  position: absolute;
+  left: 50%;
+  bottom: calc(100% + 8px);
+  transform: translateX(-50%);
+  max-width: 240px;
+  padding: 6px 12px;
+  background: var(--bg-surface-2, #2a2419);
+  border: 1px solid var(--line-2, #4a4234);
+  border-radius: 10px;
+  font-size: var(--text-sm, 0.85rem);
+  line-height: 1.45;
+  color: var(--text, #efe9dc);
+  box-shadow: 0 6px 18px rgba(0, 0, 0, .45);
+  z-index: 5;
+  animation: speech-in .18s ease-out;
+}
+.slot__speech::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 100%;
+  transform: translateX(-50%);
+  border: 6px solid transparent;
+  border-top-color: var(--line-2, #4a4234);
+}
+@keyframes speech-in {
+  from { opacity: 0; transform: translateX(-50%) translateY(4px); }
+  to   { opacity: 1; transform: translateX(-50%) translateY(0); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .slot__speech { animation: none; }
+}

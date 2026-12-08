@@ -7,7 +7,7 @@
    pre-downloaded. Premium animations are left to the network because they are
    streamed with range requests.
    ========================================================================== */
-const VERSION = 'gwent-fusion-v1';
+const VERSION = 'gwent-fusion-v2';
 
 const SHELL = [
   './',
@@ -33,6 +33,8 @@ const SHELL = [
   './js/data/media-manifest.js',
   './js/data/recipes-data.js',
   './js/data/lore-data.js',
+  './js/data/voices-data.js',
+  './js/voice.js',
   './assets/fonts/cinzel-latin.woff2',
   './assets/fonts/cinzel-latin-ext.woff2',
   './assets/fonts/inter-latin.woff2',
@@ -157,9 +159,9 @@ self.addEventListener('fetch', event => {
     return;
   }
 
-  // card art comes from another site without CORS headers: an opaque response
-  // is still fine for an <img>, and it can be stored and replayed offline
-  if (request.destination === 'image') {
+  // card art and voice lines come from another site without CORS headers: an
+  // opaque response is still fine for <img>/<audio>, and can be replayed offline
+  if (request.destination === 'image' || request.destination === 'audio') {
     event.respondWith((async () => {
       try { return await cacheFirst(request, event, true); }
       catch (e) { return Response.error(); }

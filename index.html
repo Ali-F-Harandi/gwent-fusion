@@ -364,6 +364,13 @@
         <div class="detail__tags" id="mTags"></div>
         <div class="detail__stats" id="mStat"></div>
         <div class="flavor" id="mFlavor"></div>
+        <div class="detail__voice" id="mVoice" hidden>
+          <div class="detail__voice-head">
+            <h3 class="detail__voice-title">Voice lines</h3>
+            <button class="btn btn--secondary btn--sm" id="mVoicePlay" type="button">Play a voice line</button>
+          </div>
+          <div class="detail__voice-list" id="mVoiceList"></div>
+        </div>
         <div class="lore" id="mLore" hidden>
           <h3 class="lore__title">Lore</h3>
           <p class="lore__text" id="mLoreEn"></p>
@@ -420,8 +427,10 @@
 <script src="js/data/media-manifest.js"></script>
 <script src="js/data/recipes-data.js"></script>
 <script src="js/data/lore-data.js"></script>
+<script src="js/data/voices-data.js"></script>
 <script src="js/core.js"></script>
 <script src="js/store.js"></script>
+<script src="js/voice.js"></script>
 <script src="js/ui.js"></script>
 <script src="js/modal.js"></script>
 <script src="js/workshop.js"></script>

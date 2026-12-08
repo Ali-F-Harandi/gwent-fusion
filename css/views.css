@@ -607,3 +607,20 @@
   .kpi { padding: var(--space-4); }
   .kpi__value { font-size: var(--text-xl); }
 }
+
+/* ===================== modal voice block ===================== */
+.detail__voice {
+  border: 1px solid var(--line-2);
+  border-radius: var(--radius-md, 10px);
+  padding: var(--space-3);
+  background: var(--bg-surface-2);
+}
+.detail__voice-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  flex-wrap: wrap;
+}
+.detail__voice-title { margin: 0; font-size: var(--text-md); font-weight: 600; }
+.detail__voice-list { margin-top: var(--space-2); display: flex; flex-direction: column; gap: 6px; }
