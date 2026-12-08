@@ -1,0 +1,33 @@
+{
+  "packageId": "io.github.alifarandi.gwentfusion",
+  "host": "ali-f-harandi.github.io",
+  "name": "Gwent Fusion",
+  "launcherName": "Gwent Fusion",
+  "display": "standalone",
+  "orientation": "portrait",
+  "themeColor": "#0c0b0a",
+  "themeColorDark": "#0c0b0a",
+  "navigationColor": "#0c0b0a",
+  "navigationColorDark": "#0c0b0a",
+  "navigationDividerColor": "#0c0b0a",
+  "navigationDividerColorDark": "#0c0b0a",
+  "backgroundColor": "#0c0b0a",
+  "enableNotifications": false,
+  "startUrl": "/gwent-fusion/index.html",
+  "iconUrl": "https://ali-f-harandi.github.io/gwent-fusion/assets/icons/icon-512.png",
+  "appVersion": "1.0.0",
+  "appVersionCode": 1,
+  "signingKey": {
+    "path": "./android.keystore",
+    "alias": "gwentfusion"
+  },
+  "generatorApp": "bubblewrap-cli",
+  "webManifestUrl": "https://ali-f-harandi.github.io/gwent-fusion/manifest.webmanifest",
+  "fallbackType": "customtabs",
+  "features": {},
+  "alpha": 1,
+  "enableSiteSettingsShortcut": true,
+  "isChromeOSOnly": false,
+  "isMetaQuest": false,
+  "splashScreenFadeOutDuration": 300
+}

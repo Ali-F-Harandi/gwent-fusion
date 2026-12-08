@@ -1,0 +1,119 @@
+name: Build Android APK
+
+# The APK only wraps the published site, so it is rebuilt when the Android
+# settings change — not on every site change. Start it by hand any time from
+# the Actions tab ("Run workflow").
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'twa-manifest.json'
+      - '.github/workflows/build-apk.yml'
+
+permissions:
+  contents: write
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - uses: android-actions/setup-android@v3
+        with:
+          accept-sdk-license: true
+
+      # One signing key for every build, so a new APK can be installed over
+      # the old one. GitHub keeps it in the Actions cache.
+      - name: Restore the signing key
+        id: key
+        uses: actions/cache@v4
+        with:
+          path: android.keystore
+          key: gwent-fusion-apk-key-v1
+
+      - name: Create the signing key (first run only)
+        if: steps.key.outputs.cache-hit != 'true'
+        env:
+          KEY_PASSWORD: ${{ secrets.APK_KEY_PASSWORD || 'gwent-fusion-local' }}
+        run: |
+          keytool -genkeypair -v \
+            -keystore android.keystore -alias gwentfusion \
+            -keyalg RSA -keysize 2048 -validity 10000 \
+            -storepass "$KEY_PASSWORD" -keypass "$KEY_PASSWORD" \
+            -dname "CN=Gwent Fusion, OU=Personal, O=Personal, L=Tehran, S=Tehran, C=IR"
+
+      - name: Install Bubblewrap
+        run: npm install -g @bubblewrap/cli
+
+      - name: Generate the Android project
+        run: bubblewrap update --manifest=twa-manifest.json --directory=android --skipVersionUpgrade
+
+      - name: Build the signed APK
+        env:
+          BUBBLEWRAP_KEYSTORE_PASSWORD: ${{ secrets.APK_KEY_PASSWORD || 'gwent-fusion-local' }}
+          BUBBLEWRAP_KEY_PASSWORD: ${{ secrets.APK_KEY_PASSWORD || 'gwent-fusion-local' }}
+        run: bubblewrap build --manifest=android --skipPwaValidation
+
+      - name: Check the APK
+        id: check
+        env:
+          KEY_PASSWORD: ${{ secrets.APK_KEY_PASSWORD || 'gwent-fusion-local' }}
+        run: |
+          set -e
+          APK=android/app-release-signed.apk
+          test -f "$APK"
+          SIZE=$(du -h "$APK" | cut -f1)
+          FP=$(keytool -list -v -keystore android.keystore -alias gwentfusion -storepass "$KEY_PASSWORD" | awk '/SHA256:/{print $2}')
+          echo "fingerprint=$FP" >> "$GITHUB_OUTPUT"
+          {
+            echo "### Gwent Fusion APK"
+            echo ""
+            echo "- file: \`$APK\` ($SIZE)"
+            echo "- signing certificate SHA-256: \`$FP\`"
+          } >> "$GITHUB_STEP_SUMMARY"
+          BT="$ANDROID_HOME/build-tools/$(ls "$ANDROID_HOME/build-tools" | tail -n 1)"
+          "$BT/apksigner" verify --print-certs "$APK" || echo "apksigner check skipped"
+
+      # Without this file Android shows the address bar inside the app.
+      - name: Publish assetlinks.json for the signing key
+        env:
+          FP: ${{ steps.check.outputs.fingerprint }}
+        run: |
+          set -e
+          mkdir -p .well-known
+          node -e "const fs=require('fs');fs.writeFileSync('.well-known/assetlinks.json', JSON.stringify([{relation:['delegate_permission/common.handle_all_urls'],target:{namespace:'android_app',package_name:'io.github.alifarandi.gwentfusion',sha256_cert_fingerprints:[process.env.FP]}}], null, 2) + '\n')"
+          git add .well-known/assetlinks.json
+          if git diff --cached --quiet; then
+            echo "assetlinks.json already up to date"
+          else
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git commit -m "Update assetlinks.json for the APK signing key"
+            git push
+          fi
+
+      - name: Upload the APK as a build artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: gwent-fusion-apk
+          path: android/app-release-signed.apk
+          if-no-files-found: error
+
+      # The Releases page is the easy way to download the APK on a phone.
+      - name: Publish the APK on the Releases page
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: apk-${{ github.run_number }}
+          name: Gwent Fusion APK ${{ github.run_number }}
+          files: android/app-release-signed.apk
