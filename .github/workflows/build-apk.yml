@@ -29,9 +29,21 @@ jobs:
           distribution: temurin
           java-version: 17
 
-      - uses: android-actions/setup-android@v3
-        with:
-          accept-sdk-license: true
+      # The hosted runner already ships a full Android SDK. The setup-android
+      # action is not used on purpose: it force-installs the legacy "tools"
+      # package, which no longer exists, and fails with
+      # "Failed to find package 'tools'".
+      - name: Use the Android SDK that ships with the runner
+        run: |
+          set -e
+          SDK_ROOT="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}"
+          echo "ANDROID_HOME=$SDK_ROOT" >> "$GITHUB_ENV"
+          echo "ANDROID_SDK_ROOT=$SDK_ROOT" >> "$GITHUB_ENV"
+          SDKMANAGER="$(find "$SDK_ROOT/cmdline-tools" -type f -name sdkmanager 2>/dev/null | sort -V | tail -n 1)"
+          if [ -z "$SDKMANAGER" ]; then echo "no sdkmanager found under $SDK_ROOT"; exit 1; fi
+          echo "using $SDKMANAGER"
+          echo "$(dirname "$SDKMANAGER")" >> "$GITHUB_PATH"
+          yes | "$SDKMANAGER" --licenses > /dev/null || true
 
       # One signing key for every build, so a new APK can be installed over
       # the old one. GitHub keeps it in the Actions cache.
@@ -59,6 +71,21 @@ jobs:
       - name: Generate the Android project
         run: bubblewrap update --manifest=twa-manifest.json --directory=android --skipVersionUpgrade
 
+      - name: Install the SDK packages the generated project needs
+        run: |
+          set -e
+          GRADLE_FILE=$(ls android/app/build.gradle android/app/build.gradle.kts 2>/dev/null | head -n 1 || true)
+          COMPILE=""; BT=""
+          if [ -n "$GRADLE_FILE" ]; then
+            COMPILE=$(grep -oE 'compileSdk(Version)?[^0-9]*[0-9]+' "$GRADLE_FILE" | grep -oE '[0-9]+$' | head -n 1 || true)
+            BT=$(grep -oE 'buildToolsVersion[^"]*"[0-9.]+"' "$GRADLE_FILE" | grep -oE '[0-9.]+' | head -n 1 || true)
+          fi
+          echo "detected compileSdk='$COMPILE' buildTools='$BT' from '$GRADLE_FILE'"
+          PKGS=("platform-tools")
+          if [ -n "$COMPILE" ]; then PKGS+=("platforms;android-$COMPILE"); else PKGS+=("platforms;android-34" "platforms;android-35"); fi
+          if [ -n "$BT" ]; then PKGS+=("build-tools;$BT"); else PKGS+=("build-tools;34.0.0" "build-tools;35.0.0"); fi
+          sdkmanager --install "${PKGS[@]}"
+
       - name: Build the signed APK
         env:
           BUBBLEWRAP_KEYSTORE_PASSWORD: ${{ secrets.APK_KEY_PASSWORD || 'gwent-fusion-local' }}
@@ -82,7 +109,7 @@ jobs:
             echo "- file: \`$APK\` ($SIZE)"
             echo "- signing certificate SHA-256: \`$FP\`"
           } >> "$GITHUB_STEP_SUMMARY"
-          BT="$ANDROID_HOME/build-tools/$(ls "$ANDROID_HOME/build-tools" | tail -n 1)"
+          BT="$ANDROID_HOME/build-tools/$(ls "$ANDROID_HOME/build-tools" | sort -V | tail -n 1)"
           "$BT/apksigner" verify --print-certs "$APK" || echo "apksigner check skipped"
 
       # Without this file Android shows the address bar inside the app.
