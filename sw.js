@@ -7,7 +7,7 @@
    pre-downloaded. Premium animations are left to the network because they are
    streamed with range requests.
    ========================================================================== */
-const VERSION = 'gwent-fusion-v3';
+const VERSION = 'gwent-fusion-v4';
 
 const SHELL = [
   './',

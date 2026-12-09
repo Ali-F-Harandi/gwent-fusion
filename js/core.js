@@ -35,7 +35,9 @@
   var PAIR = {};      // "a+b" (sorted) -> result id
   var RESULT_OF = {}; // result id -> recipe
   RECIPES.forEach(function (r) {
-    PAIR[r.a + '+' + r.b] = r.result;
+    // index by the SORTED pair so slot order (A/B) never matters — pairKey
+    // sorts the two ids, and lookups always come through it
+    PAIR[pairKey(r.a, r.b)] = r.result;
     RESULT_OF[r.result] = r;
   });
 

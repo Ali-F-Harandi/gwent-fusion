@@ -33,6 +33,16 @@
 
   function lines(id) { return VOICES[id] || []; }
 
+  /* Persian translation of a line. GF_VOICES_FA maps each card id to
+     { english text: persian text } so the pairing survives reordering of the
+     line list (the old array-by-index layout broke when the line order from
+     the API changed). Textless lines have no entry, so no translation shows. */
+  function faFor(id, line) {
+    var m = window.GF_VOICES_FA && window.GF_VOICES_FA[id];
+    if (!m || !line || !line.t) return '';
+    return m[line.t] || '';
+  }
+
   /* ---------- one shared <audio> element ---------- */
   function ensureAudio() {
     if (!currentAudio) {
@@ -130,8 +140,7 @@
       box.className = 'slot__speech';
       slot.appendChild(box);
     }
-    var fa = (window.GF_VOICES_FA && window.GF_VOICES_FA[id] && window.GF_VOICES_FA[id] &&
-               window.GF_VOICES_FA[id][VOICES[id].indexOf(line)] && window.GF_VOICES_FA[id][VOICES[id].indexOf(line)].fa) || '';
+    var fa = faFor(id, line);
     box.innerHTML = '';
     var en = document.createElement('span');
     en.dir = 'ltr';
@@ -190,6 +199,7 @@
     has: function (id) { return lines(id).length > 0; },
     lines: lines,
     count: function () { return Object.keys(VOICES).length; },
+    faFor: faFor,
     playUrl: playUrl,
     stopAll: stopAll,
     chatterOn: function () { if (!chamberTimer) scheduleChamber(); },

@@ -81,7 +81,7 @@
       $('#mVoicePlay').textContent = 'Play a random line (' + vlist.length + ')';
       vlistEl.textContent = '';
       vlist.forEach(function (line, i) {
-        var fa = (window.GF_VOICES_FA && window.GF_VOICES_FA[id] && window.GF_VOICES_FA[id][i] && window.GF_VOICES_FA[id][i].fa) || '';
+        var fa = GF.voice ? GF.voice.faFor(id, line) : '';
         var hasText = !!(line.t && line.t !== line.u.split('/').pop().replace('.mp3', ''));
         var row = document.createElement('button');
         row.type = 'button';
