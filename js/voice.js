@@ -155,11 +155,35 @@
     return !!(document.querySelector('.dialog:not([hidden])') || document.getElementById('celebrate') && !document.getElementById('celebrate').hidden);
   }
 
-  /* stop the bubble and chatter when slots change */
-  S.on('slots', function () {
+  /* ---------- placement greeting ----------
+     The moment a card lands in a slot it says one of its lines — no waiting
+     for the idle timer. Then the regular chatter loop takes over. */
+  var prevA = null, prevB = null;
+
+  function onSlotsChanged() {
     $$('.slot__speech').forEach(function (b) { b.hidden = true; });
-    if (!S.getSlot('A') && !S.getSlot('B')) { stopAll(); }
-  });
+    var a = S.getSlot('A'), b = S.getSlot('B');
+    if (!a && !b) { stopAll(); prevA = a; prevB = b; return; }
+
+    // a newly placed card speaks right away
+    var placed = null;
+    if (a && a !== prevA && lines(a).length) placed = a;
+    if (!placed && b && b !== prevB && lines(b).length) placed = b;
+    if (placed && unlocked && !U_dialogOpen() &&
+        (!GF.app || !GF.app.current || GF.app.current() === 'workshop')) {
+      var line = pickLine(placed);
+      if (line) {
+        // interrupt whatever is playing; the line IS the greeting
+        if (chamberTimer) { clearTimeout(chamberTimer); chamberTimer = null; }
+        playUrl(line.u, placed, function () { scheduleChamber(); });
+        announce(placed, line);
+      }
+    } else if ((a || b) && unlocked && !chamberTimer) {
+      scheduleChamber();           // slots filled but silent: keep the idle loop alive
+    }
+    prevA = a; prevB = b;
+  }
+  S.on('slots', onSlotsChanged);
 
   GF.voice = {
     has: function (id) { return lines(id).length > 0; },
