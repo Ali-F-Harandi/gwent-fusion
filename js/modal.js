@@ -82,6 +82,7 @@
       vlistEl.textContent = '';
       vlist.forEach(function (line, i) {
         var fa = (window.GF_VOICES_FA && window.GF_VOICES_FA[id] && window.GF_VOICES_FA[id][i] && window.GF_VOICES_FA[id][i].fa) || '';
+        var hasText = !!(line.t && line.t !== line.u.split('/').pop().replace('.mp3', ''));
         var row = document.createElement('button');
         row.type = 'button';
         row.className = 'voiceline';
@@ -89,8 +90,10 @@
         row.innerHTML =
           '<span class="voiceline__play" aria-hidden="true">' + C.icon('i-play') + '</span>' +
           '<span class="voiceline__texts">' +
-            '<span class="voiceline__en" dir="ltr">' + C.esc(line.t) + '</span>' +
-            (fa ? '<span class="voiceline__fa fa" dir="rtl" lang="fa">' + C.esc(fa) + '</span>' : '') +
+            (hasText
+              ? '<span class="voiceline__en" dir="ltr">' + C.esc(line.t) + '</span>' +
+                (fa ? '<span class="voiceline__fa fa" dir="rtl" lang="fa">' + C.esc(fa) + '</span>' : '')
+              : '<span class="voiceline__en voiceline__en--none" dir="ltr">(unscripted — no text available)</span>') +
           '</span>';
         row.addEventListener('click', function () {
           // highlight the row while it plays

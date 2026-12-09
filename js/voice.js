@@ -135,7 +135,8 @@
     box.innerHTML = '';
     var en = document.createElement('span');
     en.dir = 'ltr';
-    en.textContent = line.t;
+    var code = line.u.split('/').pop().replace('.mp3', '');
+    en.textContent = (line.t && line.t !== code) ? line.t : '…';
     box.appendChild(en);
     if (fa) {
       var faEl = document.createElement('span');

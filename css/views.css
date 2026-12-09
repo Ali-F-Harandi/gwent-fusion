@@ -663,3 +663,4 @@
   color: var(--text-2);
   line-height: 1.9;
 }
+.voiceline__en--none { color: var(--text-3); font-style: italic; }
