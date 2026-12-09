@@ -1,18 +1,16 @@
 /* ==========================================================================
-   voice.js — card voice lines: chamber ambience + modal playback.
+   voice.js — card voice lines: one-shot placement greeting + modal playback.
 
    Data: js/data/voices-data.js (window.GF_VOICES), one list per card, each
    line { u: mp3 url, t: spoken text (English) }.
 
-   Two jobs:
-   1. Chamber idle lines — a card that sits in a fusion slot occasionally
-      says one of its lines, a random one, no repeats until the list is used
-      up. Cards speak one at a time; opening a dialog or leaving the workshop
-      silences them. A first tap anywhere in the document unlocks audio
-      (autoplay policies) and is remembered.
-   2. Modal lines (see modal.js) — the same module exposes playUrl/stopAll
-      for the detail dialog. The browser HTTP cache and the service worker
-      keep each mp3 after the first play, exactly like card art.
+   When a line is heard:
+   1. The placement greeting — the moment a card is put into a fusion slot
+      it says one line. Just that one: a card that keeps sitting in a slot
+      (or is taken back out) stays silent afterwards.
+   2. The detail dialog (modal.js) — the user taps a line there on purpose.
+      This module exposes playUrl/stopAll for it. The browser HTTP cache and
+     the service worker keep each mp3 after the first play, like card art.
    ========================================================================== */
 (function () {
   'use strict';
@@ -26,10 +24,9 @@
 
   /* ---------- module state ---------- */
   var unlocked = false;            // a real user gesture has happened
-  var chamberTimer = null;
   var currentAudio = null;         // <audio> playing now
   var currentFor = null;           // card id it belongs to
-  var recent = {};                 // card id -> [lines already played], no repeats per visit
+  var recent = {};                 // card id -> [line indexes already played], no repeats per visit
 
   function lines(id) { return VOICES[id] || []; }
 
@@ -65,7 +62,6 @@
   }
 
   function stopAll() {
-    if (chamberTimer) { clearTimeout(chamberTimer); chamberTimer = null; }
     if (currentAudio) {
       try { currentAudio.pause(); currentAudio.removeAttribute('src'); currentAudio.load(); } catch (e) {}
     }
@@ -89,10 +85,7 @@
     document.addEventListener(evt, unlock, { once: false, passive: true });
   });
 
-  /* ---------- chamber idle chatter ---------- */
-  var MIN_WAIT = 2600;             // ms of silence before a slot card may speak
-  var MAX_WAIT = 9000;
-
+  /* ---------- line picking ---------- */
   function pickLine(id) {
     var list = lines(id);
     if (!list.length) return null;
@@ -103,31 +96,6 @@
     var i = rest[Math.floor(Math.random() * rest.length)];
     bag.push(i);
     return list[i];
-  }
-
-  function slotChatter() {
-    if (U_dialogOpen()) { scheduleChamber(); return; }            // dialogs have their own audio
-    if (GF.app && GF.app.current && GF.app.current() !== 'workshop') { scheduleChamber(); return; }
-    if (!unlocked) { scheduleChamber(); return; }                 // no gesture yet: keep waiting
-
-    var ids = [S.getSlot('A'), S.getSlot('B')].filter(Boolean);
-    var pool = ids.filter(function (id) { return lines(id).length; });
-    if (!pool.length) { scheduleChamber(); return; }
-
-    var id = pool[Math.floor(Math.random() * pool.length)];
-    var line = pickLine(id);
-    if (!line) { scheduleChamber(); return; }
-    playUrl(line.u, id, function () { scheduleChamber(); });
-    announce(id, line);
-  }
-
-  function scheduleChamber() {
-    if (chamberTimer) clearTimeout(chamberTimer);
-    var wait = MIN_WAIT + Math.floor(Math.random() * (MAX_WAIT - MIN_WAIT));
-    chamberTimer = setTimeout(function () {
-      chamberTimer = null;
-      slotChatter();
-    }, wait);
   }
 
   /* show a small speech bubble over the slot while it talks */
@@ -166,16 +134,19 @@
   }
 
   /* ---------- placement greeting ----------
-     The moment a card lands in a slot it says one of its lines — no waiting
-     for the idle timer. Then the regular chatter loop takes over. */
+     A card that lands in a slot says exactly one line, right away. It then
+     stays quiet for as long as it sits there, and removing it plays nothing. */
   var prevA = null, prevB = null;
 
   function onSlotsChanged() {
     $$('.slot__speech').forEach(function (b) { b.hidden = true; });
     var a = S.getSlot('A'), b = S.getSlot('B');
+
+    // both slots emptied: stop any sound mid-line too
     if (!a && !b) { stopAll(); prevA = a; prevB = b; return; }
 
-    // a newly placed card speaks right away
+    // a card that was swapped out does not get a farewell line — only the
+    // newly placed one speaks, and only if it is truly new to its slot
     var placed = null;
     if (a && a !== prevA && lines(a).length) placed = a;
     if (!placed && b && b !== prevB && lines(b).length) placed = b;
@@ -183,13 +154,9 @@
         (!GF.app || !GF.app.current || GF.app.current() === 'workshop')) {
       var line = pickLine(placed);
       if (line) {
-        // interrupt whatever is playing; the line IS the greeting
-        if (chamberTimer) { clearTimeout(chamberTimer); chamberTimer = null; }
-        playUrl(line.u, placed, function () { scheduleChamber(); });
+        playUrl(line.u, placed, null);
         announce(placed, line);
       }
-    } else if ((a || b) && unlocked && !chamberTimer) {
-      scheduleChamber();           // slots filled but silent: keep the idle loop alive
     }
     prevA = a; prevB = b;
   }
@@ -202,8 +169,10 @@
     faFor: faFor,
     playUrl: playUrl,
     stopAll: stopAll,
-    chatterOn: function () { if (!chamberTimer) scheduleChamber(); },
-    chatterOff: function () { if (chamberTimer) { clearTimeout(chamberTimer); chamberTimer = null; } },
-    _dbg: function () { return { unlocked: unlocked, waiting: !!chamberTimer, for: currentFor }; }
+    /* kept for older callers: the idle chatter loop is gone, so these are
+       silent no-ops now (views still call them on show/hide) */
+    chatterOn: function () {},
+    chatterOff: function () {},
+    _dbg: function () { return { unlocked: unlocked, for: currentFor }; }
   };
 })();

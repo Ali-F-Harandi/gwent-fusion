@@ -285,6 +285,28 @@
 
     setThumb($('#dockA'), a);
     setThumb($('#dockB'), b);
+
+    /* same verdict as the chamber panel, so mobile users are never told
+       "fuse it!" while the pair is a dud (or the other way round) */
+    var st = $('#dockStatus');
+    if (st) {
+      if (!a || !b) {
+        st.className = 'dock__status';
+        st.textContent = 'Pick a second card';
+      } else {
+        var res = C.resultOf(a, b);
+        if (!res) {
+          st.className = 'dock__status dock__status--no';
+          st.textContent = 'No reaction';
+        } else if (S.has(res)) {
+          st.className = 'dock__status dock__status--owned';
+          st.textContent = 'Already crafted';
+        } else {
+          st.className = 'dock__status dock__status--ok';
+          st.textContent = 'Ready to fuse';
+        }
+      }
+    }
   }
 
   /* ---------- celebration ---------- */
